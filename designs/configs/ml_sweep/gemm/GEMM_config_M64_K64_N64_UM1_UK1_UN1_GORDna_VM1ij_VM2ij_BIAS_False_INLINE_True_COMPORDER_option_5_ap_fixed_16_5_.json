@@ -45,38 +45,13 @@
         "dims": [1],
         "args": ["DRAM_bias", "BRAM_bias"]
     },
-        "load_1": {
-        "func_name": "load",
-        "dims": [64],
-        "args": ["DRAM_x", "BRAM_x"]
-    },
-        "load_2": {
-        "func_name": "load",
-        "dims": [64, 64],
-        "args": ["DRAM_A", "BRAM_A"]
-    },
-        "load_3": {
-        "func_name": "load",
-        "dims": [64, 64],
-        "args": ["DRAM_B", "BRAM_B"]
-    },
-        "load_4": {
-        "func_name": "load",
-        "dims": [64],
-        "args": ["DRAM_y", "BRAM_y"]
-    },
-        "load_5": {
-        "func_name": "load",
-        "dims": [1],
-        "args": ["DRAM_bias", "BRAM_bias"]
-    },
         "vmm_1": {
         "func_name": "vmm",
         "dims": [64, 64],
         "func_info": [["i", "j"], ["1", "1"], false, true],
         "args": ["BRAM_A", "BRAM_x", "BRAM_xt_bias", "BRAM_xt"]
     },
-        "vmm_2": {
+        "mmv_1": {
         "func_name": "mmv",
         "dims": [64, 64],
         "func_info": [["i", "j"], ["1", "1"], false, true],

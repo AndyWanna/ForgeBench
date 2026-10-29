@@ -45,14 +45,14 @@
         "dims": [1],
         "args": ["DRAM_bias", "BRAM_bias"]
     },
-        "vmm_1": {
-        "func_name": "vmm",
+        "mmv_1": {
+        "func_name": "mmv",
         "dims": [64, 128],
         "func_info": [["i", "j"], ["8", "1"], true, true],
         "args": ["BRAM_B", "BRAM_y", "BRAM_By_bias", "BRAM_By"]
     },
-        "vmm_2": {
-        "func_name": "vmm",
+        "mmv_2": {
+        "func_name": "mmv",
         "dims": [128, 64],
         "func_info": [["i", "j"], ["8", "8"], true, true],
         "args": ["BRAM_A", "BRAM_By", "BRAM_ABy_bias", "BRAM_ABy"]

@@ -61,7 +61,7 @@
         "func_name": "dot_product",
         "dims": [64],
         "func_info": ["1", true, true],
-        "args": ["BRAM_x", "BRAM_vmm", "BRAM_bias", "BRAM_result"]
+        "args": ["BRAM_y", "BRAM_vmm", "BRAM_bias", "BRAM_result"]
     },
         "store": {
         "func_name": "store",

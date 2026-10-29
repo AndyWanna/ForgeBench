@@ -19,6 +19,35 @@ import os
 # option 5
 # (xA)(By)
 
+def _operand_syms(func_name, syms):
+    """Symbolic shape each argument of an op must have, given the op's dims symbols (see generate_code.py)."""
+    if func_name in ("load", "store"):
+        return [syms, syms]
+    if func_name == "gemm":                       # [M, K, N]: A[M][K], B[K][N], bias/out[M][N]
+        r, c, n = syms
+        return [(r, c), (c, n), (r, n), (r, n)]
+    if func_name == "vmm":                        # [R, C]: A[R][C], v[R], bias/out[C]
+        r, c = syms
+        return [(r, c), (r,), (c,), (c,)]
+    if func_name == "mmv":                        # [R, C]: A[R][C], v[C], bias/out[R]
+        r, c = syms
+        return [(r, c), (c,), (r,), (r,)]
+    if func_name == "dot_product":                # [L]: a[L], b[L], bias/out[1]
+        return [syms, syms, ("1",), ("1",)]
+    raise ValueError(f"unknown op {func_name}")
+
+
+def _check_shapes(ops_order, buffer_syms, D):
+    """Every op's dims must match the declared sizes of its argument buffers, symbolically (M/K/N/1) and numerically."""
+    for op_name, op in ops_order:
+        syms = op["_syms"]
+        assert op["dims"] == [D[s] for s in syms], f"{op_name}: dims {op['dims']} != {syms}"
+        for arg, want in zip(op["args"], _operand_syms(op["func_name"], syms)):
+            have = buffer_syms[arg]
+            assert have == tuple(want), f"{op_name}: {arg} is {have}, {op['func_name']} {syms} needs {tuple(want)}"
+            assert [D[s] for s in have] == [D[s] for s in want]
+
+
 def generate_config_text(
     M, K, N,
     unroll_M, unroll_K, unroll_N,
@@ -45,52 +74,30 @@ def generate_config_text(
     else:
         order_vm_1, order_vm_2 = list(vm_orders[0]), list(vm_orders[1])
 
+    # Every buffer and op dimension is written symbolically ("M", "K", "N", "1"); the numeric dims and the per-loop unroll
+    # factors are both looked up from the same symbols, so an op's unroll list cannot pair a factor with the wrong loop,
+    # and _check_shapes can compare operand shapes symbolically (a numeric check misses e.g. BRAM_x[M] used as an
+    # N-vector whenever M == N).
+    D = {"M": M, "K": K, "N": N, "1": 1}
+    U = {"M": unroll_M, "K": unroll_K, "N": unroll_N}
+
     # 1) Build the lines for brams
-    brams = [
-        {"name": "BRAM_x",        "dims": [M]},
-        {"name": "BRAM_A",        "dims": [M, K]},
-        {"name": "BRAM_B",        "dims": [K, N]},
-        {"name": "BRAM_y",        "dims": [N]},
-        {"name": "BRAM_bias",        "dims": [1]},
-        {"name": "BRAM_result",        "dims": [1]},
+    bram_syms = [
+        ("BRAM_x", ("M",)),
+        ("BRAM_A", ("M", "K")),
+        ("BRAM_B", ("K", "N")),
+        ("BRAM_y", ("N",)),
+        ("BRAM_bias", ("1",)),
+        ("BRAM_result", ("1",)),
     ]
-
-
-    if computation_order == "option_1":
-        brams.extend([
-            {"name": "BRAM_xA_bias",        "dims": [K]},
-            {"name": "BRAM_xA",        "dims": [K]},
-            {"name": "BRAM_xAB_bias",        "dims": [N]},
-            {"name": "BRAM_xAB",        "dims": [N]},
-        ])
-    elif computation_order == "option_2":
-        brams.extend([
-            {"name": "BRAM_gemm_bias",        "dims": [M, N]},
-            {"name": "BRAM_gemm",        "dims": [M, N]},
-            {"name": "BRAM_vmm_bias",        "dims": [N]},
-            {"name": "BRAM_vmm",        "dims": [N]},
-        ])
-    elif computation_order == "option_3":
-        brams.extend([
-            {"name": "BRAM_gemm_bias",        "dims": [M, N]},
-            {"name": "BRAM_gemm",        "dims": [M, N]},
-            {"name": "BRAM_mmv_bias",        "dims": [M]},
-            {"name": "BRAM_mmv",        "dims": [M]},
-        ])
-    elif computation_order == "option_4":
-        brams.extend([
-            {"name": "BRAM_By_bias",        "dims": [K]},
-            {"name": "BRAM_By",        "dims": [K]},
-            {"name": "BRAM_ABy_bias",        "dims": [M]},
-            {"name": "BRAM_ABy",        "dims": [M]},
-        ])
-    elif computation_order == "option_5":
-        brams.extend([
-            {"name": "BRAM_xt_bias",        "dims": [K]},
-            {"name": "BRAM_xt",        "dims": [K]},
-            {"name": "BRAM_yt_bias",        "dims": [K]},
-            {"name": "BRAM_yt",        "dims": [K]},
-        ]) 
+    bram_syms += {
+        "option_1": [("BRAM_xA_bias", ("K",)), ("BRAM_xA", ("K",)), ("BRAM_xAB_bias", ("N",)), ("BRAM_xAB", ("N",))],
+        "option_2": [("BRAM_gemm_bias", ("M", "N")), ("BRAM_gemm", ("M", "N")), ("BRAM_vmm_bias", ("N",)), ("BRAM_vmm", ("N",))],
+        "option_3": [("BRAM_gemm_bias", ("M", "N")), ("BRAM_gemm", ("M", "N")), ("BRAM_mmv_bias", ("M",)), ("BRAM_mmv", ("M",))],
+        "option_4": [("BRAM_By_bias", ("K",)), ("BRAM_By", ("K",)), ("BRAM_ABy_bias", ("M",)), ("BRAM_ABy", ("M",))],
+        "option_5": [("BRAM_xt_bias", ("K",)), ("BRAM_xt", ("K",)), ("BRAM_yt_bias", ("K",)), ("BRAM_yt", ("K",))],
+    }[computation_order]
+    brams = [{"name": n, "dims": [D[s] for s in syms]} for n, syms in bram_syms]
 
 
     brams_lines = []
@@ -102,14 +109,17 @@ def generate_config_text(
     brams_str = "\n".join(brams_lines)
 
     # 2) Build the lines for drams
-    drams = [
-        {"name": "DRAM_x", "dims": [M], "bundle": "mem1"},
-        {"name": "DRAM_A", "dims": [M, K], "bundle": "mem1"},
-        {"name": "DRAM_B", "dims": [K, N], "bundle": "mem1"},
-        {"name": "DRAM_y", "dims": [N], "bundle": "mem1"},
-        {"name": "DRAM_bias", "dims": [1], "bundle": "mem1"},
-        {"name": "DRAM_result", "dims": [1], "bundle": "mem2"},
+    dram_syms = [
+        ("DRAM_x", ("M",), "mem1"),
+        ("DRAM_A", ("M", "K"), "mem1"),
+        ("DRAM_B", ("K", "N"), "mem1"),
+        ("DRAM_y", ("N",), "mem1"),
+        ("DRAM_bias", ("1",), "mem1"),
+        ("DRAM_result", ("1",), "mem2"),
     ]
+    drams = [{"name": n, "dims": [D[s] for s in syms], "bundle": b} for n, syms, b in dram_syms]
+    buffer_syms = {n: syms for n, syms in bram_syms}
+    buffer_syms.update({n: syms for n, syms, _ in dram_syms})
 
     drams_lines = []
     for i, d in enumerate(drams):
@@ -127,138 +137,63 @@ def generate_config_text(
     def quoted_list(lst):
         return "[" + ", ".join(f'"{item}"' for item in lst) + "]"
 
+    def load(src, dst):
+        return {"func_name": "load", "dims": [D[s] for s in buffer_syms[dst]], "args": [src, dst], "_syms": buffer_syms[dst]}
+
+    def mat(func_name, syms, order, args):
+        # gemm: dims [M, K, N] -> loops i, j, k; vmm / mmv: dims [rows, cols] -> loops i, j. Unroll is per loop, same symbols.
+        return {"func_name": func_name, "dims": [D[s] for s in syms], "args": args, "_syms": syms,
+                "func_info": [order, [U[s] for s in syms], intermediate_bias, inline]}
+
+    def dot(sym, args):
+        return {"func_name": "dot_product", "dims": [D[sym]], "args": args, "_syms": (sym,),
+                "func_info": [U[sym], intermediate_bias, inline]}
+
+    # vmm [R, C](A, v) is out[j] = sum_i A[i][j] v[i]  (v^T A: v has R entries, out has C);
+    # mmv [R, C](A, v) is out[i] = sum_j A[i][j] v[j]  (A v:   v has C entries, out has R).
     ops_order = [
-        ("load_1", {"func_name": "load", "dims": [M], "args": ["DRAM_x", "BRAM_x"]}),
-        ("load_2", {"func_name": "load", "dims": [M, K], "args": ["DRAM_A", "BRAM_A"]}),
-        ("load_3", {"func_name": "load", "dims": [K, N], "args": ["DRAM_B", "BRAM_B"]}),
-        ("load_4", {"func_name": "load", "dims": [N], "args": ["DRAM_y", "BRAM_y"]}),
-        ("load_5", {"func_name": "load", "dims": [1], "args": ["DRAM_bias", "BRAM_bias"]}),
+        ("load_1", load("DRAM_x", "BRAM_x")),
+        ("load_2", load("DRAM_A", "BRAM_A")),
+        ("load_3", load("DRAM_B", "BRAM_B")),
+        ("load_4", load("DRAM_y", "BRAM_y")),
+        ("load_5", load("DRAM_bias", "BRAM_bias")),
     ]
-    if computation_order == "option_1":
-        ops_order.extend([
-            ("vmm_1", {
-                "func_name": "vmm",
-                "dims": [M, K],
-                "args": ["BRAM_A", "BRAM_x", "BRAM_xA_bias", "BRAM_xA"],
-                "func_info": [order_vm_1, [unroll_M, unroll_K], intermediate_bias, inline]
-            }),
-
-            ("vmm_2", {
-                "func_name": "vmm",
-                "dims": [K, N],
-                "args": ["BRAM_B", "BRAM_xA", "BRAM_xAB_bias", "BRAM_xAB"],
-                "func_info": [order_vm_2, [unroll_K, unroll_N], intermediate_bias, inline]
-            }),
-
-            ("dot_1", {
-                "func_name": "dot_product",
-                "dims": [N],
-                "args": ["BRAM_xAB", "BRAM_y", "BRAM_bias", "BRAM_result"],
-                "func_info": [unroll_N, intermediate_bias, inline]
-            }),
-        ])
-    elif computation_order == "option_2":
-        ops_order.extend([
-            
-            ("gemm_1", {
-                "func_name": "gemm",
-                "dims": [M, K, N],
-                "args": ["BRAM_A", "BRAM_B", "BRAM_gemm_bias", "BRAM_gemm"],
-                "func_info": [order_gmm, [unroll_M, unroll_K, unroll_N], intermediate_bias, inline]
-            }),
-
-            ("vmm_1", {
-                "func_name": "vmm",
-                "dims": [M, N],
-                "args": ["BRAM_gemm", "BRAM_x", "BRAM_vmm_bias", "BRAM_vmm"],
-                "func_info": [order_vm_1, [unroll_M, unroll_N], intermediate_bias, inline]
-            }),
-
-            ("dot_1", {
-                "func_name": "dot_product",
-                "dims": [N],
-                "args": ["BRAM_x", "BRAM_vmm", "BRAM_bias", "BRAM_result"],
-                "func_info": [unroll_N, intermediate_bias, inline]
-            }),
-        ])
-    elif computation_order == "option_3":
-        ops_order.extend([
-
-            ("gemm_1", {
-                "func_name": "gemm",
-                "dims": [M, K, N],
-                "args": ["BRAM_A", "BRAM_B", "BRAM_gemm_bias", "BRAM_gemm"],
-                "func_info": [order_gmm, [unroll_M, unroll_K, unroll_N], intermediate_bias, inline]
-            }),
-
-            ("mmv_1", {
-                "func_name": "mmv",
-                "dims": [M, N],
-                "args": ["BRAM_gemm", "BRAM_y", "BRAM_mmv_bias", "BRAM_mmv"],
-                "func_info": [order_vm_1, [unroll_M, unroll_N], intermediate_bias, inline]
-            }),
-
-            ("dot_1", {
-                "func_name": "dot_product",
-                "dims": [M],
-                "args": ["BRAM_x", "BRAM_mmv", "BRAM_bias", "BRAM_result"],
-                "func_info": [unroll_M, intermediate_bias, inline]
-            }),
-        ])
-    elif computation_order == "option_4":
-        ops_order.extend([
-            ("vmm_1", {
-                "func_name": "vmm",
-                "dims": [K, N],
-                "args": ["BRAM_B", "BRAM_y", "BRAM_By_bias", "BRAM_By"],
-                "func_info": [order_vm_1, [unroll_K, unroll_N], intermediate_bias, inline]
-            }),
-
-            ("vmm_2", {
-                "func_name": "vmm",
-                "dims": [M, K],
-                "args": ["BRAM_A", "BRAM_By", "BRAM_ABy_bias", "BRAM_ABy"],
-                "func_info": [order_vm_2, [unroll_M, unroll_K], intermediate_bias, inline]
-            }),
-
-            ("dot_1", {
-                "func_name": "dot_product",
-                "dims": [M],
-                "args": ["BRAM_x", "BRAM_ABy", "BRAM_bias", "BRAM_result"],
-                "func_info": [unroll_M, intermediate_bias, inline]
-            }),
-        ])
-    elif computation_order == "option_5":
-        ops_order.extend([
-            ("load_1", {"func_name": "load", "dims": [M], "args": ["DRAM_x", "BRAM_x"]}),
-            ("load_2", {"func_name": "load", "dims": [M, K], "args": ["DRAM_A", "BRAM_A"]}),
-            ("load_3", {"func_name": "load", "dims": [K, N], "args": ["DRAM_B", "BRAM_B"]}),
-            ("load_4", {"func_name": "load", "dims": [N], "args": ["DRAM_y", "BRAM_y"]}),
-            ("load_5", {"func_name": "load", "dims": [1], "args": ["DRAM_bias", "BRAM_bias"]}),
-
-            ("vmm_1", {
-                "func_name": "vmm",
-                "dims": [M, K],
-                "args": ["BRAM_A", "BRAM_x", "BRAM_xt_bias", "BRAM_xt"],
-                "func_info": [order_vm_1, [unroll_M, unroll_N], intermediate_bias, inline]
-            }),
-
-            ("vmm_2", {
-                "func_name": "mmv",
-                "dims": [K, N],
-                "args": ["BRAM_B", "BRAM_y", "BRAM_yt_bias", "BRAM_yt"],
-                "func_info": [order_vm_2, [unroll_K, unroll_N], intermediate_bias, inline]
-            }),
-
-            ("dot_1", {
-                "func_name": "dot_product",
-                "dims": [K],
-                "args": ["BRAM_xt", "BRAM_yt", "BRAM_bias", "BRAM_result"],
-                "func_info": [unroll_M, intermediate_bias, inline]
-            }),
-        ])
+    if computation_order == "option_1":      # ((xA)B)y
+        ops_order += [
+            ("vmm_1", mat("vmm", ("M", "K"), order_vm_1, ["BRAM_A", "BRAM_x", "BRAM_xA_bias", "BRAM_xA"])),
+            ("vmm_2", mat("vmm", ("K", "N"), order_vm_2, ["BRAM_B", "BRAM_xA", "BRAM_xAB_bias", "BRAM_xAB"])),
+            ("dot_1", dot("N", ["BRAM_xAB", "BRAM_y", "BRAM_bias", "BRAM_result"])),
+        ]
+    elif computation_order == "option_2":    # (x(AB))y
+        ops_order += [
+            ("gemm_1", mat("gemm", ("M", "K", "N"), order_gmm, ["BRAM_A", "BRAM_B", "BRAM_gemm_bias", "BRAM_gemm"])),
+            ("vmm_1", mat("vmm", ("M", "N"), order_vm_1, ["BRAM_gemm", "BRAM_x", "BRAM_vmm_bias", "BRAM_vmm"])),
+            # R2 had BRAM_x here (x . x(AB)); it read BRAM_x out of bounds when M < N.
+            ("dot_1", dot("N", ["BRAM_y", "BRAM_vmm", "BRAM_bias", "BRAM_result"])),
+        ]
+    elif computation_order == "option_3":    # x((AB)y)
+        ops_order += [
+            ("gemm_1", mat("gemm", ("M", "K", "N"), order_gmm, ["BRAM_A", "BRAM_B", "BRAM_gemm_bias", "BRAM_gemm"])),
+            ("mmv_1", mat("mmv", ("M", "N"), order_vm_1, ["BRAM_gemm", "BRAM_y", "BRAM_mmv_bias", "BRAM_mmv"])),
+            ("dot_1", dot("M", ["BRAM_x", "BRAM_mmv", "BRAM_bias", "BRAM_result"])),
+        ]
+    elif computation_order == "option_4":    # x(A(By))
+        # R2 used vmm for both products (x . A^T(B^T y)); B y and A (By) are matrix-vector products.
+        ops_order += [
+            ("mmv_1", mat("mmv", ("K", "N"), order_vm_1, ["BRAM_B", "BRAM_y", "BRAM_By_bias", "BRAM_By"])),
+            ("mmv_2", mat("mmv", ("M", "K"), order_vm_2, ["BRAM_A", "BRAM_By", "BRAM_ABy_bias", "BRAM_ABy"])),
+            ("dot_1", dot("M", ["BRAM_x", "BRAM_ABy", "BRAM_bias", "BRAM_result"])),
+        ]
+    elif computation_order == "option_5":    # (xA)(By)
+        # R2 re-appended load_1..load_5 here, unrolled vmm_1 [M, K] by [unroll_M, unroll_N] and the K-length dot by unroll_M.
+        ops_order += [
+            ("vmm_1", mat("vmm", ("M", "K"), order_vm_1, ["BRAM_A", "BRAM_x", "BRAM_xt_bias", "BRAM_xt"])),
+            ("mmv_1", mat("mmv", ("K", "N"), order_vm_2, ["BRAM_B", "BRAM_y", "BRAM_yt_bias", "BRAM_yt"])),
+            ("dot_1", dot("K", ["BRAM_xt", "BRAM_yt", "BRAM_bias", "BRAM_result"])),
+        ]
     
-    ops_order.append(("store", {"func_name": "store", "dims": [1], "args": ["BRAM_result", "DRAM_result"]})),
+    ops_order.append(("store", {"func_name": "store", "dims": [1], "args": ["BRAM_result", "DRAM_result"], "_syms": ("1",)}))
+    _check_shapes(ops_order, buffer_syms, D)
 
     ops_lines = []
     for i, (op_name, op_data) in enumerate(ops_order):
