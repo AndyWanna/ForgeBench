@@ -1,0 +1,41 @@
+command: vitis_hls -f hls_script.tcl (autosa_tests/mm/hls_script.tcl)
+INFO: [HLS 200-1510] Running: add_files src/kernel_kernel.cpp 
+INFO: [HLS 200-10] Adding design file 'src/kernel_kernel.cpp' to the project
+INFO: [HLS 200-1510] Running: add_files -tb src/kernel_host.cpp 
+INFO: [HLS 200-10] Adding test bench file 'src/kernel_host.cpp' to the project
+INFO: [HLS 200-1510] Running: open_solution solution1 
+INFO: [HLS 200-10] Creating and opening solution '<CONTROL>/hls_prj/solution1'.
+INFO: [HLS 200-1505] Using default flow_target 'vivado'
+Resolution: For help on HLS 200-1505 see docs.xilinx.com/access/sources/dita/topic?Doc_Version=2024.1%20English&url=ug1448-hls-guidance&resourceid=200-1505.html
+INFO: [HLS 200-1510] Running: set_part xcu200-fsgd2104-2-e 
+INFO: [HLS 200-1611] Setting target device to 'xcu200-fsgd2104-2-e'
+INFO: [HLS 200-1510] Running: create_clock -period 5 -name default 
+INFO: [SYN 201-201] Setting up clock 'default' with a period of 5ns.
+INFO: [HLS 200-1510] Running: config_compile -name_max_length 50 
+INFO: [XFORM 203-1161] The maximum of name length is set to 50.
+INFO: [HLS 200-1510] Running: csim_design 
+INFO: [SIM 211-2] *************** CSIM start ***************
+INFO: [SIM 211-4] CSIM will launch CLANG as the compiler.
+INFO: [HLS 200-2036] Building debug C Simulation binaries
+   Compiling ../../../../src/kernel_host.cpp in debug mode
+   Compiling ../../../../src/kernel_kernel.cpp in debug mode
+   Generating csim.exe
+../../../../src/kernel_host.cpp:12:34: warning: implicit conversion from 'int' to 'float' changes value from 2147483647 to 2147483648 [-Wimplicit-const-int-float-conversion]
+      A[i][k] = (data_t)rand() / RAND_MAX;
+                               ~ ^~~~~~~~
+<PATH>/stdlib.h:86:18: note: expanded from macro 'RAND_MAX'
+#define RAND_MAX        2147483647
+                        ^~~~~~~~~~
+../../../../src/kernel_host.cpp:17:34: warning: implicit conversion from 'int' to 'float' changes value from 2147483647 to 2147483648 [-Wimplicit-const-int-float-conversion]
+      B[j][k] = (data_t)rand() / RAND_MAX;      
+                               ~ ^~~~~~~~
+<PATH>/stdlib.h:86:18: note: expanded from macro 'RAND_MAX'
+#define RAND_MAX        2147483647
+                        ^~~~~~~~~~
+2 warnings generated.
+Passed!
+INFO [HLS SIM]: The maximum depth reached by any hls::stream() instance in the design is 32768
+INFO: [SIM 211-1] CSim done with 0 errors.
+INFO: [SIM 211-3] *************** CSIM finish ***************
+INFO: [HLS 200-2161] Finished Command csim_design Elapsed time: 00:00:05; Allocated memory: 0.000 MB.
+INFO: [HLS 200-112] Total CPU user time: 7.37 seconds. Total CPU system time: 0.85 seconds. Total elapsed time: 9.3 seconds; peak allocated memory: 0.000 MB.

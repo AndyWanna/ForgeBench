@@ -1,0 +1,14 @@
+{
+  "tool": "streamhls",
+  "version": "00c6219a82fc",
+  "example": "scripts/control_gemm.c (array-only 32x32x32 GEMM)",
+  "input_edits": "none",
+  "pipeline": "-streamhls-base-kernel-pipeline (not the pipeline of the ForgeBench runs)",
+  "exit_code": 0,
+  "stage": "codegen",
+  "builtin_check": "n/a",
+  "functional_pass": "NOT_RUN",
+  "max_error": "",
+  "emitted_sha256": "",
+  "scope": "Upstream control, not a ForgeBench evaluation input; codegen only, superseded by streamhls_control_gemm once the tools are rebuilt"
+}

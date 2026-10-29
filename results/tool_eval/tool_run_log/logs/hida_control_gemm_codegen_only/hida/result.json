@@ -1,0 +1,14 @@
+{
+  "tool": "hida",
+  "version": "fd79f6c94659",
+  "example": "samples/polybench/gemm/test_gemm.c (N=32)",
+  "input_edits": "none",
+  "pipeline": "-hida-cpp-pipeline",
+  "exit_code": 0,
+  "stage": "codegen",
+  "builtin_check": "n/a",
+  "functional_pass": "NOT_RUN",
+  "max_error": "",
+  "emitted_sha256": "",
+  "scope": "Upstream control, not a ForgeBench evaluation input; codegen only, superseded by hida_control_gemm once the tools are rebuilt"
+}

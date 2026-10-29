@@ -30,11 +30,17 @@ case "$tool" in
     ;;
   streamhls)
     python3 /scripts/normalize_stream_dlti.py /control/parsed.mlir /control/compatible.mlir
+    # The pipeline and options of the ForgeBench runs (run_mlir.py). At the pinned commit the only AMPL/Gurobi calls
+    # (lib/Support/DFG.cpp call{Permutation,Parallelization,CombinedOptimization}Solver) are reached only with
+    # optimize-schedule, parallelize-nodes or combined-optimization true (all three default to false); the image has
+    # neither AMPL nor Gurobi, so all three are false: NodeGraphPipelining writes its model without solving it, then
+    # PipelineInnerLoops and ConvertMemRefsToFIFOs run.
     /work/build/streamhls/bin/streamhls-opt /control/compatible.mlir \
-      '-streamhls-base-kernel-pipeline=top-func=test_gemm' -o /control/transformed.mlir
+      '-streamhls-kernel-pipeline=top-func=test_gemm board-dsps=2520 graph-file=/control/graph report-file=/control/report optimize-schedule=false parallelize-nodes=false combined-optimization=false' \
+      -o /control/transformed.mlir
     /work/build/streamhls/bin/streamhls-translate /control/transformed.mlir \
       -emit-vivado-hls -allow-unregistered-dialect -vitis-hls-top-func=test_gemm -o /control/emitted.cpp
     ;;
 esac
 test -s /control/emitted.cpp
-printf 'CONTROL PASS: float GEMM imported, transformed and emitted HLS C++.\n'
+printf 'CODEGEN OK: float GEMM imported, transformed and emitted HLS C++.\n'

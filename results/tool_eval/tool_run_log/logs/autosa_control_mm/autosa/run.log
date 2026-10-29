@@ -1,0 +1,82 @@
+tool: autosa
+version: b61a1b4132d6 (sha256:b9318c507d8e...)
+example: autosa_tests/mm (64x64x64, documented --sa-sizes, --simd-info, --host-serialize, --hls)
+input_edits: none
+command: docker run --rm --name forgebench-control-f67105f64498 --network none --user 3451162:2626 --ulimit core=0 --mount type=bind,src=<CONTROL>,dst=<CONTROL> --mount type=bind,src=<EVAL>/scripts,dst=/scripts,readonly --mount type=bind,src=<CONTROLS>,dst=<CONTROLS>,readonly --workdir <CONTROL> --entrypoint bash whbldhwj/autosa@sha256:b9318c507d8e9876e363ad2cb3a7913ef743a95eb02517a538ea7f8ec0225b72 /scripts<CONTROL>_autosa.sh upstream
+exit_code: 0
+autosa_commit: b61a1b4132d631600696feba59eb606acb34d304
++ ./autosa <CONTROL>/input/kernel.c --config=./autosa_config/autosa_config.json --target=autosa_hls_c --output-dir=<CONTROL> '--sa-sizes={kernel[]->space_time[3];kernel[]->array_part[16,16,16];kernel[]->latency[8,8];kernel[]->simd[2]}' --simd-info=./autosa_tests/mm/simd_info.json --host-serialize --hls
+[AutoSA] Extract RAR dep for the array access: { [S_0[i, j, k] -> __pet_ref_2[]] -> A[o0, o1] }
+[AutoSA] Candidate 0: [0,1,0]
+[AutoSA] Extract RAR dep for the array access: { [S_0[i, j, k] -> __pet_ref_3[]] -> B[o0, o1] }
+[AutoSA] Candidate 0: [1,0,0]
+[AutoSA] 6 systolic arrays generated.
+[AutoSA] Apply compute management.
+[AutoSA] Apply array partitioning.
+[AutoSA] Apply latency hiding.
+[AutoSA] Apply SIMD vectorization.
+[AutoSA] Detecting the reduction loop.
+[AutoSA] Band member position: 2
+[AutoSA] Reduction property: y
+[AutoSA] -----------------------------------------------
+[AutoSA] Current band member position: 2
+[AutoSA] -----------------------------------------------
+[AutoSA] -----------------------------------------------
+[AutoSA] The loop is legal to be vectorized with score: 13.000000
+[AutoSA] -----------------------------------------------
+[AutoSA] SIMD vectorization successfully applied.
+[AutoSA] Apply communication management.
+[AutoSA] Warning: Two-level buffering is disabled because host data serialization is enabled.
+================= IO Grouping Information =================
+===================================================
+Array: A
+===================================================
+local: 0
+n_io_groups: 1
+n_drain_groups: 0
+------------------------------
+IO Group: 0
+------------------------------
+copy_in: 1
+copy_out: 0
+io_type: AUTOSA_EXT_IO
+io_dir: [0,1]
+===================================================
+Array: B
+===================================================
+local: 0
+n_io_groups: 1
+n_drain_groups: 0
+------------------------------
+IO Group: 0
+------------------------------
+copy_in: 1
+copy_out: 0
+io_type: AUTOSA_EXT_IO
+io_dir: [1,0]
+===================================================
+Array: C
+===================================================
+local: 0
+n_io_groups: 1
+n_drain_groups: 1
+------------------------------
+IO Group: 0
+------------------------------
+copy_in: 0
+copy_out: 0
+io_type: AUTOSA_INT_IO
+io_dir: [1,0]
+------------------------------
+Drain Group
+------------------------------
+copy_in: 0
+copy_out: 1
+io_type: AUTOSA_INT_IO
+io_dir: [1,0]
+================= IO Grouping Information =================
+Please find the generated file: <CONTROL>/src/kernel_kernel.cpp
+[AutoSA] Post-processing the generated code...
+CODEGEN OK: upstream matrix multiplication emitted HLS C++.
++ test -s <CONTROL>/src/kernel_kernel.cpp
++ printf 'CODEGEN OK: upstream matrix multiplication emitted HLS C++.\n'

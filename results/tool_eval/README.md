@@ -61,9 +61,47 @@ innermost); it reschedules the loop nest itself and emitted byte-identical kerne
 * **LLM:** HIDA passes `llm_0001` with five edits (below) and `place-external-buffer=false`; ScaleHLS's
   DSE does not finish within 30 minutes. HIDA passes all four LLM operators, ScaleHLS RMSNorm and
   softmax.
-* **AutoSA** produces no correct kernel at any level. Its own example, `autosa_tests/mm`, also fails
-  its built-in golden check in the pinned image ("Failed with 4096 errors!";
-  [`tool_run_log/logs/autosa_control_mm/`](tool_run_log/logs/autosa_control_mm/autosa/run.log)).
+* **AutoSA** produces no correct kernel at any level. Its own example, `autosa_tests/mm`, run exactly as
+  documented, also fails both its built-in golden check ("Failed with 4096 errors!") and our functional
+  check; with the example's commented-out `C[i][j] = 0;` restored, it passes both (Positive controls, below).
+
+### Positive controls
+
+Each tool is also run on an upstream example, in the same pinned image, through the same functional check as
+the ForgeBench designs (`minimal_check.py`: five seeded input sets, max |ref − out| / max(1, |ref|) < 1e-4,
+against [`scripts/controls/<example>/reference/`](scripts/controls/), the example's own computation written as a
+ForgeBench `top()`). [`table/controls.csv`](table/controls.csv) has one row per control (stage reached,
+verdict, log); `scripts/run_control.py` runs them and `scripts/validate.py` checks the table against the logs.
+
+| Tool | Example | Stage | Functional check |
+|---|---|---|---|
+| AutoSA | `autosa_tests/mm`, as shipped | functional check | **FAIL** (built-in check: 4096/4096 wrong; ours: max error 60.3) |
+| AutoSA | `autosa_tests/mm`, `C[i][j] = 0;` restored ([patch](scripts/controls/autosa_mm/kernel_cinit.patch)) | functional check | **PASS** (built-in check passes; ours: max error 0) |
+| ScaleHLS | PolyBench `gemm` (`samples/polybench/gemm`) | codegen | not run yet |
+| HIDA | PolyBench `gemm` | codegen | not run yet |
+| StreamHLS | array-only GEMM (`scripts/control_gemm.c`) | codegen | not run yet |
+
+* **AutoSA.** The failure is in the upstream example, not in the harness and not in the invocation: we use the
+  README's command verbatim (`--sa-sizes` as documented, `--simd-info=./autosa_tests/mm/simd_info.json`,
+  `--host-serialize --hls`) and its `hls_script.tcl` (csim only) with Vitis HLS 2024.1. `kernel.c` accumulates
+  `C[i][j] = C[i][j] + A[i][k] * B[j][k]` with the `C[i][j] = 0;` line commented out, so AutoSA emits no
+  initialization: the PE's `local_C[8][8]` accumulator is never zeroed, at start or between the 4×4 output
+  tiles. The host's golden starts from 0. Zeroing `C` in the host does not help, since the kernel never reads
+  `C`; restoring the one line in the input does, and the emitted kernel then matches bit for bit.
+* **ScaleHLS, HIDA, StreamHLS.** The earlier controls (archived in `tool_eval_logs.tar.gz`, committed as
+  `tool_run_log/logs/<tool>_control_gemm_codegen_only/`) only checked that `emitted.cpp` is non-empty. The
+  functional controls are in `run_control.py` but have not been run yet: they need the ~40 GB tool builds
+  (Re-running, below), which are not present on the evaluation server.
+* **StreamHLS pipeline.** The ForgeBench runs (`run_mlir.py`) use
+  `-streamhls-kernel-pipeline=top-func=<f> board-dsps=2520 optimize-schedule=false parallelize-nodes=false
+  combined-optimization=false` (plus `bufferize-func-args=true` with `--stream-polygeist-handoff`), after the
+  lossless DLTI adapter `normalize_stream_dlti.py`. At the pinned commit, the only AMPL/Gurobi calls
+  (`lib/Support/DFG.cpp`: `callPermutationSolver`, `callParallelizationSolver`,
+  `callCombinedOptimizationSolver`) are reached only when one of those three options is true (all three
+  default to false). The image has neither AMPL nor Gurobi, so this is the solver-free path:
+  `NodeGraphPipelining` writes its performance model but does not solve it, followed by `PipelineInnerLoops` and
+  `ConvertMemRefsToFIFOs`. The earlier StreamHLS control used `-streamhls-base-kernel-pipeline` instead;
+  `control_mlir.sh` now uses the pipeline of the ForgeBench runs.
 
 The construct behind each F1–F6 mark, with the runs with and without it, is in
 [`table/README.md`](table/README.md#f1f6). Every run, with its stage reached, verdict, error and QoR,
@@ -166,6 +204,12 @@ python minimal_run.py --work "$tool_eval_work/minimal" --tools-work "$tool_eval_
 python synth_unchecked.py --work "$tool_eval_work/minimal" --jobs 16  # Vitis on output that failed the check
 python collect_generated.py --work "$tool_eval_work/minimal"  # the emitted HLS into generated_hls/
 python paper_table.py                                        # Table 9, cell by cell, into table/
+python run_control.py autosa --variant upstream --vitis-include "$VITIS_HLS_INCLUDE" --out ../tool_run_log/logs/autosa_control_mm/autosa
+python run_control.py autosa --variant cinit --vitis-include "$VITIS_HLS_INCLUDE" --out ../tool_run_log/logs/autosa_control_mm_cinit/autosa
+for t in scalehls hida streamhls; do                       # positive controls (needs the tool builds)
+  python run_control.py $t --work "$tool_eval_work" --vitis-include "$VITIS_HLS_INCLUDE" --out ../tool_run_log/logs/${t}_control_gemm/$t
+done
+python run_control.py table                                 # table/controls.csv
 python -m unittest discover -s . -p test_evidence.py && python validate.py
 ```
 
@@ -177,7 +221,8 @@ and that the tarball matches `archive.json`.
 |---|---|
 | `minimal_inputs.py` | Regenerates every input from its config, data type and patch, and checks its hash |
 | `minimal_run.py` | Runs the matrix in `cases.json` (`--only <regex>` for a subset) and writes `results.csv` |
-| `run_mlir.py`, `run_autosa.py`, `run_vitis.py`, `run_control.py` | One tool on one design (or on its own example); record the stage reached, the first error and the input hash |
+| `run_mlir.py`, `run_autosa.py`, `run_vitis.py` | One tool on one design; record the stage reached, the first error and the input hash |
+| `run_control.py`, `control_*.sh`, `controls/` | Each tool on its own upstream example, then `minimal_check.py`; `run_control.py table` writes `table/controls.csv` |
 | `minimal_check.py` | The functional comparison against the generated `float` design |
 | `synth_emitted.py`, `synth_unchecked.py` | Vitis HLS on emitted code that passed, and that failed, the check |
 | `collect_generated.py` | Copies each tool's emitted HLS into `generated_hls/` |

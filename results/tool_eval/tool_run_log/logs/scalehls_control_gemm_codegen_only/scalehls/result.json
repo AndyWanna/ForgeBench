@@ -1,0 +1,14 @@
+{
+  "tool": "scalehls",
+  "version": "b69f334c9c12",
+  "example": "samples/polybench/gemm/test_gemm.c (N=32)",
+  "input_edits": "none",
+  "pipeline": "-scalehls-dse-pipeline (polybench config.json)",
+  "exit_code": 0,
+  "stage": "codegen",
+  "builtin_check": "n/a",
+  "functional_pass": "NOT_RUN",
+  "max_error": "",
+  "emitted_sha256": "",
+  "scope": "Upstream control, not a ForgeBench evaluation input; codegen only, superseded by scalehls_control_gemm once the tools are rebuilt"
+}

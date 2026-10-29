@@ -1,0 +1,14 @@
+{
+  "tool": "autosa",
+  "version": "b61a1b4132d6 (sha256:b9318c507d8e...)",
+  "example": "autosa_tests/mm (64x64x64, documented --sa-sizes, --simd-info, --host-serialize, --hls)",
+  "input_edits": "none",
+  "pipeline": "autosa --target=autosa_hls_c --hls --host-serialize",
+  "exit_code": 0,
+  "stage": "functional_check",
+  "builtin_check": "FAIL: Failed with 4096 errors!",
+  "functional_pass": "FAIL",
+  "max_error": "60.3",
+  "emitted_sha256": "36d501b332facfcea595077fb247416a6a7627cede7a003f9ceeec9fb9beff22",
+  "scope": "Upstream control, not a ForgeBench evaluation input"
+}

@@ -1,0 +1,14 @@
+{
+  "tool": "autosa",
+  "version": "b61a1b4132d6 (sha256:b9318c507d8e...)",
+  "example": "autosa_tests/mm (64x64x64, documented --sa-sizes, --simd-info, --host-serialize, --hls)",
+  "input_edits": "controls/autosa_mm/kernel_cinit.patch; sha256=7d9277dbf5040ea2bc4e38ddc6fd215f9dd3600d0287b9d1bfd99e582e437c81",
+  "pipeline": "autosa --target=autosa_hls_c --hls --host-serialize",
+  "exit_code": 0,
+  "stage": "functional_check",
+  "builtin_check": "PASS",
+  "functional_pass": "PASS",
+  "max_error": "0",
+  "emitted_sha256": "8f375d1f1a1da0df3e520da448ed6a1d0393d54f4260cb8250e48e15b21216ed",
+  "scope": "Upstream control, not a ForgeBench evaluation input"
+}

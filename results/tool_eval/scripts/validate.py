@@ -93,6 +93,31 @@ def main():
             listed.add(generated / row["path"] / name)
     assert {path for path in generated.rglob("*") if path.is_file()} == listed
 
+    # Positive controls (table/controls.csv): one row per tool_run_log/logs/<tool>_control_*/<tool>/result.json, built by
+    # run_control.py table. A functional verdict must come from that run's minimal_check.py result, and an edited input
+    # must be the committed patch.
+    versions = json.loads((EVAL / "versions.json").read_text())["source_commits"]
+    controls = read_csv("table/controls.csv")
+    records = sorted((EVAL / "tool_run_log/logs").glob("*_control_*/*/result.json"))
+    assert len(controls) == len(records), (len(controls), len(records))
+    for row in controls:
+        logs = (EVAL / row["log"]).parent
+        assert (logs / "run.log").is_file(), row["log"]
+        record = json.loads((logs / "result.json").read_text())
+        assert {k: str(record[k]) for k in row if k != "log"} == {k: v for k, v in row.items() if k != "log"}, row["log"]
+        assert row["version"].startswith(versions[row["tool"]][:12]), row["log"]
+        assert row["functional_pass"] in {"PASS", "FAIL", "INVALID", "COMPILE_ERROR", "TIMEOUT", "NOT_RUN"}, row["log"]
+        if row["functional_pass"] != "NOT_RUN":
+            assert row["stage"] == "functional_check", row["log"]
+            assert json.loads((logs / "check.json").read_text())["verdict"] == row["functional_pass"], row["log"]
+        if row["input_edits"] != "none":
+            patch, digest = re.fullmatch(r"(\S+); sha256=(\w+)", row["input_edits"]).groups()
+            assert sha256(EVAL / "scripts" / patch) == digest, row["log"]
+    for row in results:
+        if row["level"] == "control":
+            record = json.loads((EVAL / "tool_run_log/logs" / row["run"] / "result.json").read_text())
+            assert record["functional_pass"] == row["functional_check"] and record["input_edits"] == "none", row["run"]
+
     for report, run in REPORTS.items():
         assert re.search(rf"\b{recorded[run]['latency_cycles']}\b", (EVAL / report).read_text()), report
     assert {str(path.relative_to(EVAL)) for path in (EVAL / "reports").rglob("*") if path.is_file()} == set(REPORTS)
