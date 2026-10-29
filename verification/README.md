@@ -12,6 +12,7 @@ config run by the engine `verification/functional_verification.py`; the per-desi
 | Catapult backend | the 8 matrix-product variants (GEMM, vmm, mmv, dot, without/with bias), `<32,10>` and float | `catapult/*__catapult_pm1.json` | `run_catapult.sh` | `catapult/` | `catapult.csv` |
 | Table 10 programs | the 26 programs (`designs/{configs,hls}/modular_designs/`), `<32,10>` | `table7/C_32_10__table7.json` | `run_table7.sh` | `table7/C_32_10__table7/` | `table7_programs.csv` |
 | Table 10 modularized designs | the 12 modularized designs, each against every program of its row | (the programs' inputs) | `run_table7.sh` | `table7/C_32_10__table7_modularized/` | `table7_modularized.csv` |
+| GEMM sweep C simulation (Table 11) | all 3,072 GEMM sweep designs, float | `forgebench/gemm/auto_generate_json.py` (`SWEEP`) | `make gemm-refcheck` | — (g++ + ASan/UBSan; reference: independent NumPy x·A·B·y) | `gemm_sweep_refcheck.csv` |
 | Table 5 C-sim error | the 14 full-scale models (`designs/hls/fullmodel/`) | `manifest/designs/fullmodel.csv` | `run_fullmodel.sh` | `fullmodel/<group>/` | `fullmodel.csv` |
 
 Every run folder in `results/verification/` has `summary.csv` (one row per design x format), `resolved_config.json` (the settings
@@ -87,4 +88,5 @@ every trial is compared with the Vitis trial of the same seed.
 | `experiments/` | the paper configs and run scripts above; `make_tables.py` (tables + manifest CSVs), `collect_results.sh` |
 | `operators/<op>/variants/<domain>/` | the 57 Table-2 operator designs |
 | `check_designs.py`, `regression_check.py`, `gcc_selfcheck.py`, `shim/` | `make check`, generator regression check, `make selfcheck` |
+| `gemm_sweep_check.py` | `make gemm-refcheck`: every GEMM sweep design, g++ plain and sanitized, vs an independent NumPy reference |
 | `tests/` | unit tests (`make test`) |

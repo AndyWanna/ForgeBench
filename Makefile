@@ -2,7 +2,7 @@
 PY ?= python3
 .DEFAULT_GOAL := help
 
-.PHONY: help install install-verify paper ml-model-suite modularization section42 verification-tables catapult-vs-vitis stage-tables check test selfcheck \
+.PHONY: help install install-verify paper ml-model-suite modularization section42 verification-tables catapult-vs-vitis stage-tables check test selfcheck gemm-refcheck \
         verify-fullmodel regression-save regression-compare manifest bundle clean
 
 help:
@@ -18,6 +18,7 @@ help:
 	@echo "check                regenerate every committed design and sweep config; byte-compare with designs/"
 	@echo "test                 unit tests                                    [torch]"
 	@echo "selfcheck            compile + run every whole-design config with g++ against a float golden   [g++]"
+	@echo "gemm-refcheck        all 3,072 GEMM sweep designs: g++ (+ASan/UBSan) vs an independent NumPy x@A@B@y   [g++] JOBS=16"
 	@echo "verify-fullmodel     C simulation of every Table 5 design vs the PyTorch references, OUT=<new dir> [ONLY=<regex>]   [Vitis, torch]"
 	@echo "regression-save / regression-compare   generator byte-compare around a code change (BASE=<file>)"
 	@echo "manifest             rebuild manifest/designs/*.csv (maintainers: needs the raw lean archives in checkpoints/)"
@@ -58,6 +59,9 @@ test:
 
 selfcheck:
 	for d in gemm dnn llm; do $(PY) -m verification.gcc_selfcheck $$d || exit 1; done
+
+gemm-refcheck:
+	$(PY) -m verification.gemm_sweep_check --jobs $(or $(JOBS),16)
 
 verify-fullmodel:
 	@test -n "$(OUT)" || { echo "usage: make verify-fullmodel OUT=<new dir> [ONLY=<regex>] [SEEDS=...] [PAR=3]"; exit 1; }

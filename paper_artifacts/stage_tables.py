@@ -110,11 +110,18 @@ def status_summary():
         add(1, label, "Vitis", len(ds), (frac(len(ok), len(ds)), "full"), None,
             (frac(sum(r["csynth"] == "YES" for r in ds), len(ds)), "full"))
 
-    # ML sweeps: csynth completed (over-capacity estimates included); implementation over the seeded sample
+    # ML sweeps: csynth completed (over-capacity estimates included); implementation over the seeded sample.
+    # GEMM CSIM: every sweep design in float, g++ plain and with ASan/UBSan, against an independent NumPy x @ A @ B @ y
+    # (verification/gemm_sweep_check.py -> manifest/verification/gemm_sweep_refcheck.csv).
+    ref = read("manifest", "verification", "gemm_sweep_refcheck.csv")
     for d, label in DOMAINS:
         m = read("manifest", "designs", f"{d}.csv")
         sel = len(read("manifest", "ml_sweep", f"{d}_impl_selection.csv"))
-        add(2, f"{label} sweep", "Vitis", len(m), None, None, (frac(sum(r["csynth"] == "YES" for r in m), len(m)), "synth"),
+        csim = None
+        if d == "gemm":
+            assert {r["design_id"] for r in ref} == {r["design_id"] for r in m}, "refcheck does not cover the GEMM sweep"
+            csim = (frac(sum(r["pass"] == "True" and r["asan_ok"] == "True" for r in ref), len(m)), "verification")
+        add(2, f"{label} sweep", "Vitis", len(m), csim, None, (frac(sum(r["csynth"] == "YES" for r in m), len(m)), "synth"),
             (frac(sum(r["impl"] == "YES" for r in m), sel), "impl"))
     st = read("results", "catapult_vs_vitis", "status_catapult.csv")
     add(2, "Sampled GEMM sweep", "Catapult", len(st), None, None, (frac(sum(r["status"] == "ok" for r in st), len(st)), "catapult"))
