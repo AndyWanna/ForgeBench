@@ -94,6 +94,13 @@ def generate_float_design(domain, config_path, out_base):
         config = json.load(f)
     config["data_type"] = "float"
     config["task"] = ["csim"]
+    if config.get("tool") == "catapult":
+        # A fixed-point accumulator spec cannot be kept in a float Catapult design: ac_fixed has no conversion to or from
+        # ac_ieee_float, so the emitted `acc_out = output` does not compile. In a float design the accumulator is the
+        # data type, which is what dropping the spec gives. (Vitis keeps it: the shim makes ap_fixed<> float as well.)
+        for op in config["ops"].values():
+            for k in ("acc_type", "acc_rounding", "acc_overflow"):
+                op.pop(k, None)
 
     stem = os.path.splitext(os.path.basename(config_path))[0]
     run_name = f"_vtmp_{stem}"
@@ -122,12 +129,36 @@ def generate_float_design(domain, config_path, out_base):
     return os.path.join(out_base, run_name), config
 
 
-def compile_and_run(run_dir):
-    """g++ compile top.cpp+tb_top.cpp with shim, run; return (rc, stdout)."""
+def ac_include():
+    """Catapult's open-source AC datatype / ac_math headers (AC_INCLUDE, $MGC_HOME/shared/include, or next to `catapult`)."""
+    cands = [os.environ.get("AC_INCLUDE", "")]
+    if os.environ.get("MGC_HOME"):
+        cands.append(os.path.join(os.environ["MGC_HOME"], "shared", "include"))
+    if shutil.which("catapult"):
+        cands.append(os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(shutil.which("catapult")))),
+                                  "shared", "include"))
+    return next((c for c in cands if c and os.path.isfile(os.path.join(c, "ac_std_float.h"))), None)
+
+
+def is_catapult(run_dir):
+    with open(os.path.join(run_dir, "top.cpp")) as f:
+        return "#include <ac_fixed.h>" in f.read()
+
+
+def needs_vitis_ap(config):
+    """The lookup-table exp (exp_impl "table") does fixed-point bit arithmetic on ap_ufixed (shifts, to_uint), which the
+    float shim cannot provide; such designs compile against the real, header-only Vitis ap_* headers."""
+    return any(op.get("exp_impl") == "table" for op in config["ops"].values())
+
+
+def compile_and_run(run_dir, vitis_ap=False):
+    """g++ compile top.cpp+tb_top.cpp with the shim (Vitis designs), the real Vitis ap_* headers (vitis_ap) or the AC headers
+    (Catapult designs), run; return (rc, stdout)."""
     sim = os.path.join(run_dir, "sim")
+    inc = ac_include() if is_catapult(run_dir) else paths.vitis_hls_include() if vitis_ap else SHIM_DIR
     compile_cmd = [
         "g++", "-std=c++14", "-O1",
-        f"-I{SHIM_DIR}", f"-I{run_dir}",
+        f"-I{inc}", f"-I{run_dir}",
         "-o", sim,
         os.path.join(run_dir, "top.cpp"),
         os.path.join(run_dir, "tb_top.cpp"),
@@ -182,10 +213,17 @@ def python_compare(goldens, run_dir):
 def run_one(domain, config_path, out_base):
     stem = os.path.splitext(os.path.basename(config_path))[0]
     run_dir, config = generate_float_design(domain, config_path, out_base)
+    if is_catapult(run_dir) and not ac_include():
+        print(f"\n=== {domain}/{stem} ===\n  SKIP: Catapult design and no AC headers (set AC_INCLUDE or MGC_HOME)")
+        return None
+    vitis_ap = needs_vitis_ap(config)
+    if vitis_ap and not paths.vitis_hls_include():
+        print(f"\n=== {domain}/{stem} ===\n  SKIP: exp_impl \"table\" needs the Vitis ap_* headers (set VITIS_HLS_INCLUDE)")
+        return None
     # Write goldens BEFORE running the sim so the testbench's own VERIFICATION
     # verdict reflects the current inputs, not a stale golden from a prior run.
     goldens = write_goldens(config, run_dir, domain)
-    rc, out = compile_and_run(run_dir)
+    rc, out = compile_and_run(run_dir, vitis_ap)
     stats = python_compare(goldens, run_dir)
 
     tb_verdict = None
@@ -243,7 +281,7 @@ def run_one_multi(domain, config_path, out_base, n_inputs=1):
                 # k=0 already has seed-42 inputs from generate_float_design.
                 regenerate_inputs(config, run_dir, seed=BASE_SEED + k)
             goldens = write_goldens(config, run_dir, domain)
-            rc, out = compile_and_run(run_dir)
+            rc, out = compile_and_run(run_dir, needs_vitis_ap(config))
             stats = python_compare(goldens, run_dir)
             trial_ok = rc == 0 and all(s.get("pass") for s in stats.values())
             all_pass = all_pass and trial_ok
@@ -295,8 +333,10 @@ def main():
             results[stem] = False
 
     n_ok = sum(1 for v in results.values() if v)
-    print(f"\n==== {args.domain}: {n_ok}/{len(results)} configs OK ====")
-    failed = [k for k, v in results.items() if not v]
+    skipped = [k for k, v in results.items() if v is None]
+    print(f"\n==== {args.domain}: {n_ok}/{len(results)} configs OK"
+          + (f", {len(skipped)} skipped ({', '.join(skipped)})" if skipped else "") + " ====")
+    failed = [k for k, v in results.items() if v is False]
     if failed:
         print("FAILED:", ", ".join(failed))
         sys.exit(1)
