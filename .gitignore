@@ -50,6 +50,7 @@ tmux-*.log
 
 # sweep runs (generated designs, lean outputs, logs)
 _sweeps/
+_hlsfactory_work/
 verification/_selfcheck_ops/
 verification/_regression/
 

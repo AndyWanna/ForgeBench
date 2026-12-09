@@ -1,0 +1,7 @@
+design_point,directives,latency_worst_cycles,clock_period,resources_lut_used,resources_ff_used,resources_dsp_used,resources_bram_used
+gemm_96x512x128_vitis_opt_2228e977ebea8966e27929f43e39cb67,,2072321,7.3e-09,36145,20595,384,218
+gemm_96x512x128_vitis_opt_3ffd583877f09504f7ac922b0d4dd0fa,"set_directive_array_partition -type cyclic -factor 6 -dim 1 ""gemm_ijk"" acc_out ; set_directive_array_partition -type cyclic -factor 2 -dim 2 ""gemm_ijk"" acc_out",3645185,7.3e-09,40551,34381,384,210
+gemm_96x512x128_vitis_opt_493d4bb578b8377e776736f71b75ddb6,"set_directive_array_partition -type cyclic -factor 2 -dim 2 ""gemm_ijk"" acc_out",3645185,7.3e-09,39917,36295,384,214
+gemm_96x512x128_vitis_opt_4cd7208a0c9fbcbec50df2861639aef3,"set_directive_array_partition -type cyclic -factor 4 -dim 2 ""gemm_ijk"" acc_out",2072321,7.3e-09,36145,20595,384,218
+gemm_96x512x128_vitis_opt_a60624e98ac6ebcb589d060fa93823cb,"set_directive_array_partition -type cyclic -factor 6 -dim 1 ""gemm_ijk"" acc_out ; set_directive_array_partition -type cyclic -factor 4 -dim 2 ""gemm_ijk"" acc_out",2072321,7.3e-09,37261,18385,384,234
+gemm_96x512x128_vitis_opt_acb6ba539ac58f867586124280ccdcc3,"set_directive_array_partition -type cyclic -factor 6 -dim 1 ""gemm_ijk"" acc_out",3645185,7.3e-09,40551,34381,384,210

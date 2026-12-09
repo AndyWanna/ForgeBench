@@ -1,0 +1,7 @@
+design_name = "gemm_96x512x128_vitis"
+dataset_name = "forgebench_example"
+tags = ["gemm", "forgebench"]
+
+[[flow_configs]]
+flow_name = "VitisHLSSynthFlow"
+synth_tcl = "dataset_hls.tcl"

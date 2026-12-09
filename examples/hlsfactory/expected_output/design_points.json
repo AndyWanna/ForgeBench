@@ -1,0 +1,38 @@
+[
+  {
+    "design": "gemm_96x512x128_vitis_opt_2228e977ebea8966e27929f43e39cb67",
+    "directives": []
+  },
+  {
+    "design": "gemm_96x512x128_vitis_opt_3ffd583877f09504f7ac922b0d4dd0fa",
+    "directives": [
+      "set_directive_array_partition -type cyclic -factor 6 -dim 1 \"gemm_ijk\" acc_out",
+      "set_directive_array_partition -type cyclic -factor 2 -dim 2 \"gemm_ijk\" acc_out"
+    ]
+  },
+  {
+    "design": "gemm_96x512x128_vitis_opt_493d4bb578b8377e776736f71b75ddb6",
+    "directives": [
+      "set_directive_array_partition -type cyclic -factor 2 -dim 2 \"gemm_ijk\" acc_out"
+    ]
+  },
+  {
+    "design": "gemm_96x512x128_vitis_opt_4cd7208a0c9fbcbec50df2861639aef3",
+    "directives": [
+      "set_directive_array_partition -type cyclic -factor 4 -dim 2 \"gemm_ijk\" acc_out"
+    ]
+  },
+  {
+    "design": "gemm_96x512x128_vitis_opt_a60624e98ac6ebcb589d060fa93823cb",
+    "directives": [
+      "set_directive_array_partition -type cyclic -factor 6 -dim 1 \"gemm_ijk\" acc_out",
+      "set_directive_array_partition -type cyclic -factor 4 -dim 2 \"gemm_ijk\" acc_out"
+    ]
+  },
+  {
+    "design": "gemm_96x512x128_vitis_opt_acb6ba539ac58f867586124280ccdcc3",
+    "directives": [
+      "set_directive_array_partition -type cyclic -factor 6 -dim 1 \"gemm_ijk\" acc_out"
+    ]
+  }
+]
