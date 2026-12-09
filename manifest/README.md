@@ -7,7 +7,7 @@ reports are, and every verification number behind a table.
 |---|---|
 | `designs/` | one row per design: the ML sweeps, the Table-2 operators, Table 10, Table 5 |
 | `verification/` | one row per verified design x format, per verification table (built by `make verification-tables`) |
-| `ml_sweep/` | the frozen design-id map, the seeded implementation samples, and why the 39 unfinished implementation runs failed |
+| `ml_sweep/` | the frozen design-id map, the seeded implementation samples, and why the 38 unfinished implementation runs failed |
 
 ## Sweep designs: `designs/{gemm,dnn,llm}.csv`
 
@@ -23,7 +23,7 @@ One row per design (Table 6; Figs 6, 7, 9, Table 8). Columns, in order:
 | `config_path` | The JSON config that generates the design: `configs/<domain>/<design_id>.json`. |
 | `csynth_report`, `impl_report`, `impl_power_report` | `reports/<domain>/<design_id>/{csynth.xml, export_impl.xml, power_routed.rpt}`; empty unless that stage is `YES`. |
 | `over_capacity` | `YES` if the csynth estimate exceeds any ZCU102 limit (BRAM_18K 1,824; DSP 2,520; LUT 274,080; FF 548,160). The report shows which resource. Empty if csynth was not run. |
-| `fail_reason` | Only for `FAIL` rows, prefixed with the stage, e.g. `impl: Vivado 2024.1.2 segfault in opt_design ...`. |
+| `fail_reason` | Only for `FAIL` rows, prefixed with the stage, e.g. `impl: over capacity: Vivado DRC UTLZ-1 before place_design ...`. |
 
 Paths are relative to the extracted release bundle: extract every `configs_*.tar.gz` and `reports_*.tar.gz` next to
 each other and every path in these files resolves. (The archives exist only because Zenodo limits files per record.)
@@ -38,6 +38,16 @@ Metrics (LUT, DSP, cycles, power, Fmax, ...) are not repeated here: they are in
 - gemm (R2): 1,000 = all 384 designs with no unrolling plus 88 chosen at random from each of the 7 unrolled
   (unroll_M, unroll_K, unroll_N) combinations; seed 20261002 (`forgebench/ml_sweep/select_impl.py`, list in `ml_sweep/gemm_impl_selection.csv`).
 - llm (R2): 1,000, 250 at random for each `hd_unroll` value; seed 20261001 (`ml_sweep/llm_impl_selection.csv`).
+
+### GEMM designs re-run after the generator fix
+The GEMM designs with `comp_order` option_2, option_4 and option_5 (1,792 of 3,072) were generated incorrectly before
+commit 7c1530ce (wrong operand in option_2, vmm instead of mmv in option_4, wrong unroll factors in option_5). Their
+C synthesis (all 1,792), the implementation of the 579 of them in the seeded sample, and the 594 of them in the
+Catapult-vs-Vitis sample (both tools) were re-run on 2026-12-09 with the same tools and settings; every row of
+`designs/gemm.csv`, `results/ml_sweep/{csynth,impl}/metrics_gemm.csv` and `results/catapult_vs_vitis/` for these designs
+is from that re-run. option_1 and option_3 designs are unchanged. All 1,000 sampled GEMM designs now complete
+implementation (three runs needed a retry: Vivado 2024.1.2 crashed or hung in opt_design on the first attempt, including
+the earlier `gemm_2948` failure, which no longer occurs).
 
 ## Other suites
 

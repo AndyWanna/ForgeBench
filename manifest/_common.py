@@ -32,6 +32,9 @@ DEVICE = {"bram": 1824, "dsp": 2520, "lut": 274080, "ff": 548160}
 # `name` is the key used inside the archive: the R1 name for July archives, the current generator name for R2 ones
 # (resolved in design_table: key = legacy_stem if the design existed in R1 else config_stem).
 SOURCES = [
+    # re-run of the option_2/4/5 GEMM designs after the generator fix (2026-12-09); listed first so they win over the pre-fix members
+    dict(kind="csynth", domain="gemm", local="checkpoints/r3/csynth_gemm_fix_lean.tar.gz"),   # 1,792 designs
+    dict(kind="impl", domain=None, local="checkpoints/r3/impl_gemm_fix_lean.tar.gz"),         # the 579 of them in the seeded sample
     # first match wins per design name; dnn (conv) names did not change since July, so the R2 dnn archives come first
     dict(kind="impl", domain=None, local="checkpoints/r2/impl_conv_r3_lean.tar.gz"),           # conv impl, seeded 1,000 (2026-10-14)
     dict(kind="csynth", domain="dnn", local="checkpoints/r2/csynth_conv_r2b_lean.tar.gz"),   # conv tanh re-run 2026-10-12 (1,728)

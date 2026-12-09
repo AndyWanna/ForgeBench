@@ -2946,7 +2946,7 @@ gemm_2944,128,128,128,8,1,8,option_2,ikj,ij,,True,YES,YES,NO,configs/gemm/gemm_2
 gemm_2945,128,128,128,8,1,8,option_2,jik,ji,,True,YES,YES,NO,configs/gemm/gemm_2945.json,reports/gemm/gemm_2945/csynth.xml,,,NO,
 gemm_2946,128,128,128,8,1,8,option_2,jki,ji,,True,YES,YES,NO,configs/gemm/gemm_2946.json,reports/gemm/gemm_2946/csynth.xml,,,NO,
 gemm_2947,128,128,128,8,1,8,option_2,kij,ij,,True,YES,YES,NO,configs/gemm/gemm_2947.json,reports/gemm/gemm_2947/csynth.xml,,,NO,
-gemm_2948,128,128,128,8,1,8,option_2,kji,ji,,True,YES,YES,FAIL,configs/gemm/gemm_2948.json,reports/gemm/gemm_2948/csynth.xml,,,NO,impl: Vivado 2024.1.2 segfault in opt_design stage 'Preparing netlist for logic optimization' (vitis_hls rc=1); reproduced on retry
+gemm_2948,128,128,128,8,1,8,option_2,kji,ji,,True,YES,YES,YES,configs/gemm/gemm_2948.json,reports/gemm/gemm_2948/csynth.xml,reports/gemm/gemm_2948/export_impl.xml,reports/gemm/gemm_2948/power_routed.rpt,NO,
 gemm_2949,128,128,128,8,1,8,option_3,ijk,ij,,False,YES,YES,NO,configs/gemm/gemm_2949.json,reports/gemm/gemm_2949/csynth.xml,,,NO,
 gemm_2950,128,128,128,8,1,8,option_3,ikj,ij,,False,YES,YES,NO,configs/gemm/gemm_2950.json,reports/gemm/gemm_2950/csynth.xml,,,NO,
 gemm_2951,128,128,128,8,1,8,option_3,jik,ji,,False,YES,YES,NO,configs/gemm/gemm_2951.json,reports/gemm/gemm_2951/csynth.xml,,,NO,

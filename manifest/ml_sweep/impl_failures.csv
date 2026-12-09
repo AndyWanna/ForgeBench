@@ -1,5 +1,4 @@
 design_id,domain,design,impl_fail_reason
-gemm_2948,gemm,GEMM_config_M128_K128_N128_UM8_UK1_UN8_GORDkji_VM1ji_VM2na_BIAS_True_INLINE_True_COMPORDER_option_2_ap_fixed_16_5_,Vivado 2024.1.2 segfault in opt_design stage 'Preparing netlist for logic optimization' (vitis_hls rc=1); reproduced on retry
 llm_2546,llm,ATTN_config_S16_D512_H32_HD64_G1_layer_norm_ROPETrue_UHD2_ap_fixed_16_5_,"over capacity: Vivado DRC UTLZ-1 before place_design, needs 1470 RAMB36 of 912 on xczu9eg (BRAM)"
 llm_2547,llm,ATTN_config_S16_D512_H32_HD64_G1_layer_norm_ROPETrue_UHD4_ap_fixed_16_5_,"over capacity: Vivado DRC UTLZ-1 before place_design, needs 1469 RAMB36 of 912 on xczu9eg (BRAM)"
 llm_2559,llm,ATTN_config_S16_D512_H32_HD64_G1_rms_norm_ROPEFalse_UHD4_ap_fixed_16_5_,"over capacity: Vivado DRC UTLZ-1 before place_design, needs 1469 RAMB36 of 912 on xczu9eg (BRAM)"
