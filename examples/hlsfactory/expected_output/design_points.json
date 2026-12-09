@@ -1,38 +1,249 @@
 [
   {
-    "design": "gemm_96x512x128_vitis_opt_2228e977ebea8966e27929f43e39cb67",
+    "design": "gpt_transformer_p1_opt_03b10ff4b5e55c121834e19faa3ad019",
+    "directives": [
+      "set_directive_array_partition -type cyclic -factor 8 -dim 2 \"top\" FF_weights_1",
+      "set_directive_array_partition -type cyclic -factor 8 -dim 2 \"top\" BRAM_MLP_1",
+      "set_directive_unroll -factor 8 \"matmul_8_32_128_ap_fixed_32_10_AP_TRN_AP_WRAP_/loop_5\""
+    ]
+  },
+  {
+    "design": "gpt_transformer_p1_opt_03d455480b8b7e56067eb4719441f2ba",
+    "directives": [
+      "set_directive_array_partition -type cyclic -factor 2 -dim 2 \"top\" FF_weights_1",
+      "set_directive_array_partition -type cyclic -factor 2 -dim 2 \"top\" BRAM_MLP_1"
+    ]
+  },
+  {
+    "design": "gpt_transformer_p1_opt_12abfabca7aa3f7e0530ebd329568c8c",
+    "directives": [
+      "set_directive_array_partition -type cyclic -factor 8 -dim 2 \"top\" FF_weights_1",
+      "set_directive_array_partition -type cyclic -factor 8 -dim 2 \"top\" BRAM_MLP_1"
+    ]
+  },
+  {
+    "design": "gpt_transformer_p1_opt_13297e463e25be91dc7f575a7a56b382",
+    "directives": [
+      "set_directive_array_partition -type cyclic -factor 2 -dim 2 \"top\" FF_weights_1",
+      "set_directive_array_partition -type cyclic -factor 2 -dim 2 \"top\" BRAM_MLP_1",
+      "set_directive_unroll -factor 2 \"matmul_8_32_128_ap_fixed_32_10_AP_TRN_AP_WRAP_/loop_5\"",
+      "set_directive_pipeline \"matmul_8_32_128_ap_fixed_32_10_AP_TRN_AP_WRAP_/loop_5\""
+    ]
+  },
+  {
+    "design": "gpt_transformer_p1_opt_19cd09797ac879756a87b5ff7f78dff9",
+    "directives": [
+      "set_directive_array_partition -type cyclic -factor 8 -dim 2 \"top\" FF_weights_1",
+      "set_directive_array_partition -type cyclic -factor 8 -dim 2 \"top\" BRAM_MLP_1",
+      "set_directive_unroll -factor 2 \"matmul_8_32_128_ap_fixed_32_10_AP_TRN_AP_WRAP_/loop_5\"",
+      "set_directive_pipeline \"matmul_8_32_128_ap_fixed_32_10_AP_TRN_AP_WRAP_/loop_5\""
+    ]
+  },
+  {
+    "design": "gpt_transformer_p1_opt_1dbbfaec5ae60a3f5107f3a4bb49ad15",
+    "directives": [
+      "set_directive_array_partition -type cyclic -factor 2 -dim 2 \"top\" FF_weights_1",
+      "set_directive_array_partition -type cyclic -factor 2 -dim 2 \"top\" BRAM_MLP_1",
+      "set_directive_unroll -factor 8 \"matmul_8_32_128_ap_fixed_32_10_AP_TRN_AP_WRAP_/loop_5\""
+    ]
+  },
+  {
+    "design": "gpt_transformer_p1_opt_2117b72b7b242b259e499b5db5a98213",
+    "directives": [
+      "set_directive_pipeline \"matmul_8_32_128_ap_fixed_32_10_AP_TRN_AP_WRAP_/loop_5\""
+    ]
+  },
+  {
+    "design": "gpt_transformer_p1_opt_21454a042fbaeab927d9fdc105035274",
+    "directives": [
+      "set_directive_array_partition -type cyclic -factor 8 -dim 2 \"top\" FF_weights_1",
+      "set_directive_array_partition -type cyclic -factor 8 -dim 2 \"top\" BRAM_MLP_1",
+      "set_directive_unroll -factor 2 \"matmul_8_32_128_ap_fixed_32_10_AP_TRN_AP_WRAP_/loop_5\""
+    ]
+  },
+  {
+    "design": "gpt_transformer_p1_opt_2d742f2bbaabd798bbe919ac09c98039",
+    "directives": [
+      "set_directive_unroll -factor 2 \"matmul_8_32_128_ap_fixed_32_10_AP_TRN_AP_WRAP_/loop_5\""
+    ]
+  },
+  {
+    "design": "gpt_transformer_p1_opt_341d041f794222678a0e49a7e8dfe46b",
+    "directives": [
+      "set_directive_unroll -factor 8 \"matmul_8_32_128_ap_fixed_32_10_AP_TRN_AP_WRAP_/loop_5\""
+    ]
+  },
+  {
+    "design": "gpt_transformer_p1_opt_3dfc8fcd0dad42bf4c2962a779ad8672",
+    "directives": [
+      "set_directive_array_partition -type cyclic -factor 4 -dim 2 \"top\" FF_weights_1",
+      "set_directive_array_partition -type cyclic -factor 4 -dim 2 \"top\" BRAM_MLP_1",
+      "set_directive_unroll -factor 2 \"matmul_8_32_128_ap_fixed_32_10_AP_TRN_AP_WRAP_/loop_5\""
+    ]
+  },
+  {
+    "design": "gpt_transformer_p1_opt_521a48f4defa5371de0c46b4746166d0",
+    "directives": [
+      "set_directive_unroll -factor 2 \"matmul_8_32_128_ap_fixed_32_10_AP_TRN_AP_WRAP_/loop_5\"",
+      "set_directive_pipeline \"matmul_8_32_128_ap_fixed_32_10_AP_TRN_AP_WRAP_/loop_5\""
+    ]
+  },
+  {
+    "design": "gpt_transformer_p1_opt_58beab17bff96c7a405db708b82f8800",
+    "directives": [
+      "set_directive_array_partition -type cyclic -factor 8 -dim 2 \"top\" FF_weights_1",
+      "set_directive_array_partition -type cyclic -factor 8 -dim 2 \"top\" BRAM_MLP_1",
+      "set_directive_pipeline \"matmul_8_32_128_ap_fixed_32_10_AP_TRN_AP_WRAP_/loop_5\""
+    ]
+  },
+  {
+    "design": "gpt_transformer_p1_opt_6424bc12a664c59bb88a980d6efbf2ab",
+    "directives": [
+      "set_directive_unroll -factor 4 \"matmul_8_32_128_ap_fixed_32_10_AP_TRN_AP_WRAP_/loop_5\"",
+      "set_directive_pipeline \"matmul_8_32_128_ap_fixed_32_10_AP_TRN_AP_WRAP_/loop_5\""
+    ]
+  },
+  {
+    "design": "gpt_transformer_p1_opt_6741c928159331c5a77b0c0389ed65d4",
+    "directives": [
+      "set_directive_array_partition -type cyclic -factor 4 -dim 2 \"top\" FF_weights_1",
+      "set_directive_array_partition -type cyclic -factor 4 -dim 2 \"top\" BRAM_MLP_1"
+    ]
+  },
+  {
+    "design": "gpt_transformer_p1_opt_6e10874facc00b4b712822de86fecec0",
+    "directives": [
+      "set_directive_array_partition -type cyclic -factor 2 -dim 2 \"top\" FF_weights_1",
+      "set_directive_array_partition -type cyclic -factor 2 -dim 2 \"top\" BRAM_MLP_1",
+      "set_directive_unroll -factor 2 \"matmul_8_32_128_ap_fixed_32_10_AP_TRN_AP_WRAP_/loop_5\""
+    ]
+  },
+  {
+    "design": "gpt_transformer_p1_opt_71dfca68d66b91c2136128365d703144",
+    "directives": [
+      "set_directive_array_partition -type cyclic -factor 4 -dim 2 \"top\" FF_weights_1",
+      "set_directive_array_partition -type cyclic -factor 4 -dim 2 \"top\" BRAM_MLP_1",
+      "set_directive_unroll -factor 4 \"matmul_8_32_128_ap_fixed_32_10_AP_TRN_AP_WRAP_/loop_5\""
+    ]
+  },
+  {
+    "design": "gpt_transformer_p1_opt_7cb5301a493f1ab598ec3229ffe62133",
+    "directives": [
+      "set_directive_array_partition -type cyclic -factor 2 -dim 2 \"top\" FF_weights_1",
+      "set_directive_array_partition -type cyclic -factor 2 -dim 2 \"top\" BRAM_MLP_1",
+      "set_directive_unroll -factor 4 \"matmul_8_32_128_ap_fixed_32_10_AP_TRN_AP_WRAP_/loop_5\""
+    ]
+  },
+  {
+    "design": "gpt_transformer_p1_opt_84f077a448b7a8ba743c63f2023c0c67",
+    "directives": [
+      "set_directive_array_partition -type cyclic -factor 4 -dim 2 \"top\" FF_weights_1",
+      "set_directive_array_partition -type cyclic -factor 4 -dim 2 \"top\" BRAM_MLP_1",
+      "set_directive_unroll -factor 4 \"matmul_8_32_128_ap_fixed_32_10_AP_TRN_AP_WRAP_/loop_5\"",
+      "set_directive_pipeline \"matmul_8_32_128_ap_fixed_32_10_AP_TRN_AP_WRAP_/loop_5\""
+    ]
+  },
+  {
+    "design": "gpt_transformer_p1_opt_94a367aa1c2bab8d7c28c4961ca193d6",
+    "directives": [
+      "set_directive_unroll -factor 8 \"matmul_8_32_128_ap_fixed_32_10_AP_TRN_AP_WRAP_/loop_5\"",
+      "set_directive_pipeline \"matmul_8_32_128_ap_fixed_32_10_AP_TRN_AP_WRAP_/loop_5\""
+    ]
+  },
+  {
+    "design": "gpt_transformer_p1_opt_ad7980ea20f594b4a41bb073e90e3a6e",
+    "directives": [
+      "set_directive_array_partition -type cyclic -factor 8 -dim 2 \"top\" FF_weights_1",
+      "set_directive_array_partition -type cyclic -factor 8 -dim 2 \"top\" BRAM_MLP_1",
+      "set_directive_unroll -factor 4 \"matmul_8_32_128_ap_fixed_32_10_AP_TRN_AP_WRAP_/loop_5\""
+    ]
+  },
+  {
+    "design": "gpt_transformer_p1_opt_bfd86ad0018da9f9bcc6b54d51b4d5ad",
+    "directives": [
+      "set_directive_array_partition -type cyclic -factor 4 -dim 2 \"top\" FF_weights_1",
+      "set_directive_array_partition -type cyclic -factor 4 -dim 2 \"top\" BRAM_MLP_1",
+      "set_directive_unroll -factor 8 \"matmul_8_32_128_ap_fixed_32_10_AP_TRN_AP_WRAP_/loop_5\"",
+      "set_directive_pipeline \"matmul_8_32_128_ap_fixed_32_10_AP_TRN_AP_WRAP_/loop_5\""
+    ]
+  },
+  {
+    "design": "gpt_transformer_p1_opt_c2bc4a4704a7a35953c8063745d7ddc3",
+    "directives": [
+      "set_directive_array_partition -type cyclic -factor 4 -dim 2 \"top\" FF_weights_1",
+      "set_directive_array_partition -type cyclic -factor 4 -dim 2 \"top\" BRAM_MLP_1",
+      "set_directive_pipeline \"matmul_8_32_128_ap_fixed_32_10_AP_TRN_AP_WRAP_/loop_5\""
+    ]
+  },
+  {
+    "design": "gpt_transformer_p1_opt_d0d88475474049621bc202bb5396a9af",
+    "directives": [
+      "set_directive_array_partition -type cyclic -factor 8 -dim 2 \"top\" FF_weights_1",
+      "set_directive_array_partition -type cyclic -factor 8 -dim 2 \"top\" BRAM_MLP_1",
+      "set_directive_unroll -factor 4 \"matmul_8_32_128_ap_fixed_32_10_AP_TRN_AP_WRAP_/loop_5\"",
+      "set_directive_pipeline \"matmul_8_32_128_ap_fixed_32_10_AP_TRN_AP_WRAP_/loop_5\""
+    ]
+  },
+  {
+    "design": "gpt_transformer_p1_opt_db0996b35654191e58e2966b54547a21",
+    "directives": [
+      "set_directive_unroll -factor 4 \"matmul_8_32_128_ap_fixed_32_10_AP_TRN_AP_WRAP_/loop_5\""
+    ]
+  },
+  {
+    "design": "gpt_transformer_p1_opt_ded39cae51dfc7a67783ac9afeb20d7e",
+    "directives": [
+      "set_directive_array_partition -type cyclic -factor 8 -dim 2 \"top\" FF_weights_1",
+      "set_directive_array_partition -type cyclic -factor 8 -dim 2 \"top\" BRAM_MLP_1",
+      "set_directive_unroll -factor 8 \"matmul_8_32_128_ap_fixed_32_10_AP_TRN_AP_WRAP_/loop_5\"",
+      "set_directive_pipeline \"matmul_8_32_128_ap_fixed_32_10_AP_TRN_AP_WRAP_/loop_5\""
+    ]
+  },
+  {
+    "design": "gpt_transformer_p1_opt_e3193e4bfbb8d413f98c821621583c7f",
+    "directives": [
+      "set_directive_array_partition -type cyclic -factor 2 -dim 2 \"top\" FF_weights_1",
+      "set_directive_array_partition -type cyclic -factor 2 -dim 2 \"top\" BRAM_MLP_1",
+      "set_directive_unroll -factor 8 \"matmul_8_32_128_ap_fixed_32_10_AP_TRN_AP_WRAP_/loop_5\"",
+      "set_directive_pipeline \"matmul_8_32_128_ap_fixed_32_10_AP_TRN_AP_WRAP_/loop_5\""
+    ]
+  },
+  {
+    "design": "gpt_transformer_p1_opt_e9e0edb25dc9d6a94f0ef680ec12e0e5",
+    "directives": [
+      "set_directive_array_partition -type cyclic -factor 4 -dim 2 \"top\" FF_weights_1",
+      "set_directive_array_partition -type cyclic -factor 4 -dim 2 \"top\" BRAM_MLP_1",
+      "set_directive_unroll -factor 2 \"matmul_8_32_128_ap_fixed_32_10_AP_TRN_AP_WRAP_/loop_5\"",
+      "set_directive_pipeline \"matmul_8_32_128_ap_fixed_32_10_AP_TRN_AP_WRAP_/loop_5\""
+    ]
+  },
+  {
+    "design": "gpt_transformer_p1_opt_ecc061fae9277ed90c323cba60956431",
+    "directives": [
+      "set_directive_array_partition -type cyclic -factor 2 -dim 2 \"top\" FF_weights_1",
+      "set_directive_array_partition -type cyclic -factor 2 -dim 2 \"top\" BRAM_MLP_1",
+      "set_directive_unroll -factor 4 \"matmul_8_32_128_ap_fixed_32_10_AP_TRN_AP_WRAP_/loop_5\"",
+      "set_directive_pipeline \"matmul_8_32_128_ap_fixed_32_10_AP_TRN_AP_WRAP_/loop_5\""
+    ]
+  },
+  {
+    "design": "gpt_transformer_p1_opt_fc22583b2727627ac81703f59aaf950e",
+    "directives": [
+      "set_directive_array_partition -type cyclic -factor 2 -dim 2 \"top\" FF_weights_1",
+      "set_directive_array_partition -type cyclic -factor 2 -dim 2 \"top\" BRAM_MLP_1",
+      "set_directive_pipeline \"matmul_8_32_128_ap_fixed_32_10_AP_TRN_AP_WRAP_/loop_5\""
+    ]
+  },
+  {
+    "design": "gpt_transformer_p1_opt_fd7a8d5011612cc3d7972b96a8eac9e6",
+    "directives": [
+      "set_directive_array_partition -type cyclic -factor 4 -dim 2 \"top\" FF_weights_1",
+      "set_directive_array_partition -type cyclic -factor 4 -dim 2 \"top\" BRAM_MLP_1",
+      "set_directive_unroll -factor 8 \"matmul_8_32_128_ap_fixed_32_10_AP_TRN_AP_WRAP_/loop_5\""
+    ]
+  },
+  {
+    "design": "gpt_transformer_p1_opt_ff4c8ff01d544500ea4bfea43e6108c1",
     "directives": []
-  },
-  {
-    "design": "gemm_96x512x128_vitis_opt_3ffd583877f09504f7ac922b0d4dd0fa",
-    "directives": [
-      "set_directive_array_partition -type cyclic -factor 6 -dim 1 \"gemm_ijk\" acc_out",
-      "set_directive_array_partition -type cyclic -factor 2 -dim 2 \"gemm_ijk\" acc_out"
-    ]
-  },
-  {
-    "design": "gemm_96x512x128_vitis_opt_493d4bb578b8377e776736f71b75ddb6",
-    "directives": [
-      "set_directive_array_partition -type cyclic -factor 2 -dim 2 \"gemm_ijk\" acc_out"
-    ]
-  },
-  {
-    "design": "gemm_96x512x128_vitis_opt_4cd7208a0c9fbcbec50df2861639aef3",
-    "directives": [
-      "set_directive_array_partition -type cyclic -factor 4 -dim 2 \"gemm_ijk\" acc_out"
-    ]
-  },
-  {
-    "design": "gemm_96x512x128_vitis_opt_a60624e98ac6ebcb589d060fa93823cb",
-    "directives": [
-      "set_directive_array_partition -type cyclic -factor 6 -dim 1 \"gemm_ijk\" acc_out",
-      "set_directive_array_partition -type cyclic -factor 4 -dim 2 \"gemm_ijk\" acc_out"
-    ]
-  },
-  {
-    "design": "gemm_96x512x128_vitis_opt_acb6ba539ac58f867586124280ccdcc3",
-    "directives": [
-      "set_directive_array_partition -type cyclic -factor 6 -dim 1 \"gemm_ijk\" acc_out"
-    ]
   }
 ]
