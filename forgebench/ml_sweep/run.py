@@ -172,6 +172,7 @@ def main():
     os.makedirs(a.lean_out, exist_ok=True)
     os.makedirs(a.work_dir, exist_ok=True)
 
+    a.configs_dir = a.configs_dir or paths.sweep_configs(a.domain)
     stems = sorted(os.path.splitext(f)[0] for f in os.listdir(a.configs_dir) if f.endswith(".json"))
     if a.select:
         with open(a.select, newline="") as f:
@@ -188,7 +189,6 @@ def main():
     print(f"{a.domain}/{a.flow}: {len(stems)} designs, {len(done)} already ok, {len(todo)} to run, jobs={a.jobs}", flush=True)
 
     tmpl_q = queue.Queue()
-    a.configs_dir = a.configs_dir or paths.sweep_configs(a.domain)
     gen_src = paths.generator_dir(a.domain)
     for i in range(a.jobs):
         d = os.path.join(a.work_dir, f"_tmpl{i}")
