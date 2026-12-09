@@ -48,6 +48,9 @@ def run_hls_flow(config_path, base_dir="runs", FPGA_name="xczu9eg-ffvb1156-2-e",
 
     # Generate and save files in run directory
     top_code = generate_top_function(brams, drams, ops, data_type, top_func_name)
+    if config.get("loop_labels"):
+        from forgebench.backends.loop_labels import add_loop_labels
+        top_code = add_loop_labels(top_code)
     with open(os.path.join(run_dir, "top.cpp"), "w") as f:
         f.write(top_code)
     

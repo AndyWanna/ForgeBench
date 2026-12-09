@@ -1,6 +1,6 @@
 """`forgebench` command line.
 
-    forgebench generate CONFIG.json [-o OUT] [--domain D] [--data-type T] [--task csynth ...] [--tool vitis|catapult]
+    forgebench generate CONFIG.json [-o OUT] [--domain D] [--data-type T] [--task csynth ...] [--tool vitis|catapult] [--loop-labels]
     forgebench sweep-configs {gemm,dnn,llm} [-o DIR]       regenerate the ML sweep configs (default: a fresh dir, compare with
                                                            designs/configs/ml_sweep/<gen>)
     forgebench ml-sweep ...                                run a csynth/impl sweep (forgebench.ml_sweep.run; needs Vitis HLS)
@@ -48,7 +48,7 @@ def infer_domain(config_path, cfg):
     sys.exit(f"cannot tell which generator {config_path} is for (ops {sorted(f for f in funcs if f)}); pass --domain")
 
 
-def generate(config_path, out, domain=None, data_type=None, task=None, tool=None):
+def generate(config_path, out, domain=None, data_type=None, task=None, tool=None, loop_labels=False):
     """Generate one design from a JSON config into out/<name>/. Returns that directory."""
     with open(config_path) as f:
         cfg = json.load(f)
@@ -57,6 +57,8 @@ def generate(config_path, out, domain=None, data_type=None, task=None, tool=None
         cfg["data_type"] = data_type
     if task:
         cfg["task"] = list(task)
+    if loop_labels:
+        cfg["loop_labels"] = True
     if tool:
         if domain != "gemm" and tool != "vitis":
             sys.exit(f"--tool {tool}: only the gemm generator has a non-Vitis backend")
@@ -130,6 +132,8 @@ def main(argv=None):
     g.add_argument("--data-type", help='e.g. "ap_fixed<16,5>", "fixed<32,10,rnd,sat>", "float" (default: the config\'s)')
     g.add_argument("--task", nargs="+", choices=["csim", "csynth", "cosim", "export", "impl"], help="tasks in run_hls.tcl")
     g.add_argument("--tool", choices=["vitis", "catapult"])
+    g.add_argument("--loop-labels", action="store_true",
+                   help="label every for loop loop_<n> per function, so that Tcl directives can address it (default: no labels)")
     s = sub.add_parser("sweep-configs", help="regenerate the ML sweep configs of one domain")
     s.add_argument("domain", choices=["gemm", "dnn", "llm"])
     s.add_argument("-o", "--out", help="output dir (default: forgebench_out/sweep_configs/<gen>)")
@@ -140,7 +144,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.cmd == "generate":
         for c in a.configs:
-            print(generate(c, a.out, a.domain, a.data_type, a.task, a.tool))
+            print(generate(c, a.out, a.domain, a.data_type, a.task, a.tool, a.loop_labels))
     elif a.cmd == "sweep-configs":
         out = a.out or os.path.join("forgebench_out", "sweep_configs", paths.GEN[a.domain])
         print(f"{sweep_configs(a.domain, out)} configs -> {out}")
